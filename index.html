@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prem Misthan Bhandar — Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--burg:#742A32;--dburg:#551D23;--cream:#FFF9F1;--gold:#C6A15B;--sgold:#E5CFA2;--cocoa:#38271F;--muted:#6E5A50;--border:#E9DFD2;--green:#1e7b34;--red:#b3261e}
+body{margin:0;font-family:Inter,system-ui,'Noto Sans Devanagari',sans-serif;background:#221214;color:var(--cocoa)}
+.shell{max-width:760px;margin:0 auto;background:var(--cream);min-height:100vh;padding-bottom:84px;box-shadow:0 0 40px rgba(0,0,0,.4)}
+h1,h2,.serif{font-family:'Playfair Display',Georgia,serif}
+header{background:linear-gradient(160deg,var(--burg),var(--dburg));color:#fff;padding:18px 16px 16px;border-radius:0 0 22px 22px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+header h1{margin:0;font-size:25px}header .tag{color:var(--sgold);font-size:13px;margin-top:3px}
+#sndBtn{background:transparent;border:1.5px solid var(--gold);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+#sndBtn.on{background:var(--gold);color:#3a2a12}
+.storebar{display:flex;gap:8px;margin-top:14px}
+.storebar button{flex:1;border:1.5px solid var(--gold);background:transparent;color:#fff;border-radius:12px;padding:11px 4px;font-weight:800;font-size:14px;cursor:pointer}
+.storebar button.on{background:var(--gold);color:#3a2a12}
+#storeStatus{font-size:13px;color:var(--sgold);margin-top:9px;font-weight:600}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:760px;background:#fff;border-top:1px solid var(--border);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;padding:9px 0 11px;font-size:12px;color:var(--muted);cursor:pointer;position:relative}
+.tabs button .ic{display:block;font-size:21px;line-height:1.2}
+.tabs button.on{color:var(--burg);font-weight:800}
+.badge{position:absolute;top:2px;right:calc(50% - 24px);background:var(--burg);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:800}
+.view{display:none}.view.on{display:block}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:16px 16px 8px}
+.sec h2{margin:0;font-size:23px}.sec span{color:var(--muted);font-size:13px}
+.pad{padding:0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 6px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:19px;color:var(--burg);margin-top:2px}
+.stat span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px;margin:0 16px 12px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.oid{font-weight:800;color:var(--burg)}
+.meta{color:var(--muted);font-size:13px;margin:3px 0}
+.items{font-size:14px;margin:8px 0;line-height:1.6}
+.cakeMsg{display:inline-block;background:#fff3cd;border:1px solid #f0d27a;color:#664d03;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin:2px 0 4px 10px}
+.money{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;border-top:1px dashed var(--border);padding-top:9px}
+.money b{color:var(--burg)}
+select,input[type=text],input[type=tel],input[type=number],input[type=password],textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:15px;background:#fff;margin:4px 0 12px;color:var(--cocoa);font-family:inherit}
+label{font-size:13px;font-weight:700;color:var(--muted)}
+.btn{display:inline-block;background:var(--burg);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+.btn.gold{background:var(--gold);color:#3a2a12}.btn.wa{background:#25D366;color:#06351a}
+.btn.ghost{background:#fff;color:var(--burg);border:1.5px solid var(--burg)}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.small{padding:8px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.55}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btnrow .btn{flex:1}
+.status{border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.st-new{background:#fff3cd;color:#8a6d00}.st-confirmed{background:#e3f0ff;color:#1558a6}
+.st-preparing{background:#ffe8d6;color:#a64d00}.st-out{background:#e8e0ff;color:#5b3ea8}
+.st-delivered{background:#e6f4ea;color:var(--green)}.st-cancelled{background:#fbe9e7;color:var(--red)}
+.searchbar{margin:4px 16px 0;background:#fff;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;padding:0 14px}
+.searchbar input{border:0;outline:0;flex:1;padding:14px 8px;font-size:15px;background:transparent}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 10px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--cocoa)}
+.pill.on{background:var(--burg);color:#fff;border-color:var(--burg)}
+.prow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:16px;padding:10px;margin:0 16px 10px}
+.prow img{width:62px;height:62px;border-radius:12px;object-fit:cover;background:#f3e9dc}
+.prow .grow{flex:1;min-width:0}.prow b{font-size:15px}
+.tgl{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted);margin-top:5px}
+.switch{position:relative;width:42px;height:24px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;background:#d8c9b8;border-radius:999px;transition:.2s;cursor:pointer}
+.sl:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.sl{background:var(--green)}
+.switch input:checked+.sl:before{transform:translateX(18px)}
+.modal{position:fixed;inset:0;background:rgba(34,18,20,.62);z-index:100;display:none;overflow-y:auto}
+.modal.on{display:block}
+.sheet{background:var(--cream);max-width:560px;margin:26px auto;border-radius:20px;padding:20px 18px 26px}
+.sheet h2{margin:0 0 14px;font-size:23px}
+.vrow{display:flex;gap:6px;align-items:flex-start}.vrow input{margin-bottom:8px;padding:10px 8px;font-size:14px}.vrow .rm{flex:0 0 38px;height:42px;margin-top:4px}
+#pinGate{position:fixed;inset:0;background:linear-gradient(160deg,var(--burg),var(--dburg));z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.pinbox{background:var(--cream);border-radius:22px;padding:30px 24px;max-width:360px;width:100%;text-align:center}
+.pinbox h1{margin:0;font-size:26px;color:var(--dburg)}
+.pinbox p{color:var(--muted);font-size:14px}
+.pinbox input{text-align:center;font-size:24px;letter-spacing:8px;font-weight:800}
+.err{color:var(--red);font-size:13px;font-weight:700;min-height:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--dburg);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:300;display:none;max-width:92%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.empty{text-align:center;color:var(--muted);padding:46px 20px}
+.note{font-size:13px;color:var(--muted);line-height:1.55}
+</style></head><body>
+<div id="pinGate"><div class="pinbox">
+ <div style="font-size:42px">🔐</div>
+ <h1>Prem Misthan Bhandar</h1><p><b>Admin</b> — sirf dukaan ke malik ke liye.<br>Apna PIN daalo.</p>
+ <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')unlock()">
+ <div class="err" id="pinErr"></div>
+ <button class="btn" style="width:100%" onclick="unlock()">Admin Kholo</button>
+</div></div>
+
+<div class="shell" id="app" style="display:none">
+<header>
+ <div class="hrow">
+  <div><h1>Prem Misthan Bhandar</h1><div class="tag">Admin Panel • Orders • Products • Settings</div></div>
+  <button id="sndBtn" class="on" onclick="toggleSound()">🔔 Sound ON</button>
+ </div>
+ <div class="storebar">
+  <button id="stAuto" onclick="setStore('auto')">🕙 Auto (10–8)</button>
+  <button id="stOpen" onclick="setStore('open')">🟢 OPEN</button>
+  <button id="stPaused" onclick="setStore('paused')">⏸ PAUSED</button>
+ </div>
+ <div id="storeStatus"></div>
+</header>
+
+<main id="view-orders" class="view on">
+ <div class="sec"><h2>Orders</h2><span id="orderCount"></span></div>
+ <div class="stats" id="orderStats"></div>
+ <div class="pills" id="orderFilters"></div>
+ <div id="orderList"></div>
+</main>
+
+<main id="view-products" class="view">
+ <div class="sec"><h2>Products</h2><span id="prodCount"></span></div>
+ <div class="searchbar">🔍<input id="pq" oninput="renderProducts()" placeholder="Search item..."></div>
+ <div class="pills" id="pills"></div>
+ <div class="pad" style="margin:6px 0 14px"><button class="btn gold" style="width:100%" onclick="openEdit(-1)">➕ Naya Item Add Karo</button></div>
+ <div id="prodList"></div>
+</main>
+
+<main id="view-settings" class="view">
+ <div class="sec"><h2>Settings</h2></div>
+ <div class="card">
+  <label>Dukaan ka naam</label><input type="text" id="sName">
+  <label>WhatsApp number (order alert)</label><input type="tel" id="sWa" maxlength="10">
+  <label>Address</label><textarea id="sAddr" rows="2"></textarea>
+  <label>Free Delivery minimum order (₹)</label><input type="number" id="sMin">
+  <label>Min se kam order par Delivery charge (₹)</label><input type="number" id="sSmallFee">
+  <label>Timing</label><input type="text" id="sTimings">
+  <button class="btn" style="width:100%" onclick="saveSettings()">Settings Save Karo</button>
+  <p class="note">Ye settings ab customer website se connected hain — yahan badalne par customer site par bhi update hoga. Min order se upar Delivery <b>FREE</b> rahegi, aur usse kam par upar wala delivery charge lagega.</p>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">🔐 Admin PIN badlo</h3>
+  <label>Naya PIN (4–8 ank)</label><input type="password" id="sPin" inputmode="numeric" maxlength="8">
+  <button class="btn ghost" style="width:100%" onclick="savePin()">PIN Badlo</button>
+  <p class="note">Default PIN 1234 hai — pehli baar mein zaroor badal lo. Ye Admin page ka link kisi customer ko mat do. <b>Security tip:</b> Firebase Console mein aage चलकर Firebase Authentication + Security Rules zaroor enable karein taaki koi direct URL se orders/PIN na dekh sake.</p>
+ </div>
+ <div class="pad"><button class="btn danger" style="width:100%" onclick="lock()">🔒 Lock Karo (Logout)</button></div>
+</main>
+</div>
+
+<div class="modal" id="editModal"><div class="sheet">
+ <h2 id="editTitle">Item</h2>
+ <div style="text-align:center;margin-bottom:12px"><img id="ePhoto" onerror="this.onerror=null;this.src=IMGS.placeholder" style="width:150px;height:150px;object-fit:cover;border-radius:16px;background:#f3e9dc"></div>
+ <label>Photo badlo (optional)</label><input type="file" id="eFile" accept="image/*" onchange="photoChosen(event)" style="margin-bottom:12px">
+ <label>Naam (English) *</label><input type="text" id="eEn">
+ <label>Naam (हिन्दी)</label><input type="text" id="eHi">
+ <label>Category</label><select id="eCat">
+  <option value="sweets">Sweets (Mithai)</option><option value="namkeen">Namkeen</option>
+  <option value="cake">Cake</option><option value="restaurant">Restaurant (Khana)</option>
+  <option value="decoration">Decoration</option><option value="dairy">Kirana</option></select>
+ <label>Description (English)</label><input type="text" id="eDescEn">
+ <label>Description (हिन्दी)</label><input type="text" id="eDescHi">
+ <label>Size / Daam (₹) / Stock (optional)</label>
+ <div id="eVars"></div>
+ <div class="btnrow" style="margin:2px 0 14px">
+  <button class="btn ghost small" onclick="addVarRow('','','')">➕ Size jodo</button>
+  <button class="btn ghost small" onclick="mithaiPreset()">Mithai preset 250g/500g/1kg</button>
+ </div>
+ <label style="display:flex;gap:9px;align-items:center;font-size:14px;color:var(--cocoa);margin-bottom:8px">
+  <input type="checkbox" id="eStock" style="width:19px;height:19px"> Stock mein hai</label>
+ <label style="display:flex;gap:9px;align-items:center;font-size:14px;color:var(--cocoa);margin-bottom:16px">
+  <input type="checkbox" id="eHidden" style="width:19px;height:19px"> Customer se chhupao (hidden)</label>
+ <button class="btn" style="width:100%" id="eSave" onclick="saveItem()">Save Karo</button>
+ <div class="btnrow">
+  <button class="btn ghost" onclick="closeEdit()">Cancel</button>
+  <button class="btn danger" id="eDelete" onclick="deleteItem()">🗑 Delete</button>
+ </div>
+</div></div>
+
+<nav class="tabs" id="tabs" style="display:none">
+ <button id="tab-orders" class="on" onclick="show('orders')"><span class="ic">🧾</span>Orders<span class="badge" id="newBadge" style="display:none"></span></button>
+ <button id="tab-products" onclick="show('products')"><span class="ic">▦</span>Products</button>
+ <button id="tab-settings" onclick="show('settings')"><span class="ic">⚙️</span>Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const FB='https://abod-prem-misthan-default-rtdb.asia-southeast1.firebasedatabase.app/pmb';
+const IMGS={"balloon-big-black-50":"https://user83868.na.imgto.link/public/20261224/f902cb523e79d3bfb7de63a1-52-black-metallic-balloon.jpg","balloon-big-blue-50":"https://user83868.na.imgto.link/public/20261224/f32af1ef7586000044eeb7e1-47-blue-balloon-big-size.jpg","balloon-big-gold-50":"https://user83868.na.imgto.link/public/20261224/2a7b049d0f151d267986ced6-41-golden-metallic-balloon-big-size.jpg","balloon-big-green-50":"https://user83868.na.imgto.link/public/20261224/1fb6457d78bbc02ba2d922a5-51-green-balloon-big-size.jpg","balloon-big-red-50":"https://user83868.na.imgto.link/public/20261224/ed332ac738c8eb0324187024-49-red-balloon-big-size.jpg","balloon-big-white-50":"https://user83868.na.imgto.link/public/20261224/09c2fadb41b40d98eccb3c41-48-white-balloon-big-size.jpg","balloon-big-yellow-50":"https://user83868.na.imgto.link/public/20261224/adfcd3ae3bc2560700a7bf97-50-yellow-balloon-big-size.jpg","balloon-mix-25":"https://user83868.na.imgto.link/public/20261224/9d3a2ea0fd2198fd052a16a7-43-colourful-balloon.jpg","balloon-small-50":"https://user83868.na.imgto.link/public/20261224/08108723f035cf512bafd66f-42-colourful-balloon-small-size.jpg","bengali-nimki":"https://user83868.na.imgto.link/public/20261224/c479b5253b36887ee38e11ff-57-bangala-nimki-namkeen.jpg","besan-laddu":"https://user83868.na.imgto.link/public/20261224/f444f4851f3e20c81060e0cf-16-sudh-ghee-besan-ladu.jpg","besan-sev":"https://user83868.na.imgto.link/public/20261224/1f27e35544da0986af61dc91-58-besan-ka-sev-namkeen.jpg","birthday-cap":"https://user83868.na.imgto.link/public/20261224/8e3b019807e4fb09f31e889b-54-birthday-cap.jpg","black-forest-cake":"https://user83868.na.imgto.link/public/20261224/4384b837a43b5e000130216c-27-black-forest-cake.jpg","bundi-laddu":"https://user83868.na.imgto.link/public/20261224/2eaabae97a32347c9fdc026c-15-bundi-ke-ladu.jpg","butterfly-cake-3lb":"https://user83868.na.imgto.link/public/20261224/4d6d6bc5ed82ae0de9be6006-23-vanilla-butterfly-cake.jpg","button-mushroom":"https://user83868.na.imgto.link/public/20261224/8534d67197c36b56b89b031e-61-mushroom.jpg","choc-cake-1lb":"https://user83868.na.imgto.link/public/20261224/301cc86ed00ef2a3e3327559-25-chocolate-cake.jpg","choc-cake-2lb":"https://user83868.na.imgto.link/public/20261224/1153972a2ae7c3d82af51218-24-chocolate-cake.jpg","choc-pastry":"https://user83868.na.imgto.link/public/20261224/c6a4528c28b42402a49023b8-32-chocolate-pastry.jpg","choc-taj-cake":"https://user83868.na.imgto.link/public/20261224/c5bb113867e7487f1b40617e-30-chocolate-taz-cake.jpg","chola":"https://user83868.na.imgto.link/public/20261224/2c5c48e31859ea698c8d6978-79-chaat.jpg","chowmin":"https://user83868.na.imgto.link/public/20261224/038551cfb54fb496123b4fdf-75-chowmin.jpg","cream-chop":"https://user83868.na.imgto.link/public/20261224/cf9faa924505f0b0783a2c68-01-cut-cream-chop.jpg","cream-chop-coconut":"https://user83868.na.imgto.link/public/20261224/0ec8be559b38832edaee4adb-04-cream-chop.jpg","cream-gulab-jamun":"https://user83868.na.imgto.link/public/20261224/e873493df9c83e1c5b5ac913-03-cream-gulab-jamun.jpg","cream-roll":"https://user83868.na.imgto.link/public/20261224/d4a94638b75fd81f880533ab-02-cream-roll.jpg","cup-cake":"https://user83868.na.imgto.link/public/20261224/e144dbf3faef8595c45c16c9-64-cup-cake.jpg","decor-anna-prashan":"https://user83868.na.imgto.link/public/20261224/de74dc1a45c462830d73329c-40-anna-prashan-decoration-set.jpg","decor-anniversary":"https://user83868.na.imgto.link/public/20261224/952c1d10ef90a0e7cdeb47f8-36-happy-anniversary-decoration-set.jpg","decor-baby-shower":"https://user83868.na.imgto.link/public/20261224/0779167d4e7a19bd5c7a4203-39-baby-shower-decoration-set.jpg","decor-bday-colourful":"https://user83868.na.imgto.link/public/20261224/efb5f094d1f8a7d23248d48f-38-happy-birthday-colourful-decoration-set.jpg","decor-birthday-pink":"https://user83868.na.imgto.link/public/20261224/50ad8eb92b4c68f3f18afd46-37-happy-birthday-pink-decoration-set.jpg","decor-haldi":"https://user83868.na.imgto.link/public/20261224/a9c0d4e18af049fff5e2c608-33-haldi-decoration-set.jpg","decor-mehndi":"https://user83868.na.imgto.link/public/20261224/18b4030568b04c340f1a6350-35-mehndi-decoration-set.jpg","decor-welcome-baby":"https://user83868.na.imgto.link/public/20261224/f09f4273cafc650711178fd2-34-welcome-baby-decoration-set.jpg","doda-barfi":"https://user83868.na.imgto.link/public/20261224/1f628ed87e1e1366f8109784-12-doda-barfi.jpg","doll-cake":"https://user83868.na.imgto.link/public/20261224/3236fc759b701848b28db70f-22-doll-cake.jpg","double-side-tape":"https://user83868.na.imgto.link/public/20261224/bcaf480f52ebb5ed8e6ca94c-55-double-side-tape.jpg","dry-fruit-laddu":"https://user83868.na.imgto.link/public/20261224/29f7a666d2371cec708855ad-13-dry-fruits-mithai.jpg","flower-taj":"https://user83868.na.imgto.link/public/20261224/e6a37fccfa426151e350585e-53-flower-taz-tiara.jpg","french-fries":"https://user83868.na.imgto.link/public/20261224/b9cf4b4e46e4ded035f276f2-74-french-fries.jpg","fresh-paneer":"https://user83868.na.imgto.link/public/20261224/be393fb82fb7a1391b88b93f-59-paneer.jpg","gajak":"https://user83868.na.imgto.link/public/20261224/b8533ef38eba539d7b44cae7-17-gajak-sudh-ghee.jpg","golden-dosa":"https://user83868.na.imgto.link/public/20261224/39562a097091f82ce152ccdb-67-golden-dosa.jpg","gud-laddu":"https://user83868.na.imgto.link/public/20261224/417d17a25a790ee3dcbbcc59-05-gud-ke-ladu.jpg","gulab-jamun":"https://user83868.na.imgto.link/public/20261224/2f556650de9321faca434ec2-11-gulab-jamun.jpg","hara-matar":"https://user83868.na.imgto.link/public/20261224/a2f4d4a40d0a549e8759eb31-60-hara-matar.jpg","kaju-katli":"https://user83868.na.imgto.link/public/20261224/d15271c83234c6eaf545fde8-19-kaju-katli.jpg","kalakand":"https://user83868.na.imgto.link/public/20261224/b6625f4055aba6b9df1265a2-20-kala-kand.jpg","kheer-mohan":"https://user83868.na.imgto.link/public/20261224/5dd8184eea95686484568a62-21-kheer-mohan-mithai.jpg","khoya-barfi":"https://user83868.na.imgto.link/public/20261224/92f6e90f194e901a1772cf47-18-khoya-barfi.jpg","khurma":"https://user83868.na.imgto.link/public/20261224/b44680a7b399ecf7738fcd98-09-bihari-khurma.jpg","maida-nimki":"https://user83868.na.imgto.link/public/20261224/6b4c7b3e9ba97da71c27248a-56-maida-neemki-namkeen.jpg","masala-dosa":"https://user83868.na.imgto.link/public/20261224/d530b06721fd2e8e8717c6e1-68-masala-dosa.jpg","paneer-burger":"https://user83868.na.imgto.link/public/20261224/459e752da6e8dd4c3c3a1f6b-73-paneer-burger.jpg","paneer-chilli":"https://user83868.na.imgto.link/public/20261224/51e439bbac61dff42f51fda3-78-paneer-chilli.jpg","paneer-chola":"https://user83868.na.imgto.link/public/20261224/e89df1700e2d50ddd35102f7-80-paneer-chaat.jpg","paneer-chowmin":"https://user83868.na.imgto.link/public/20261224/5edf42bde93736030514bdae-76-paneer-chowmin.jpg","paneer-cutting-dosa":"https://user83868.na.imgto.link/public/20261224/2714c83b45f21d7764d28f3a-70-paneer-cutting-dosa.jpg","paneer-dosa":"https://user83868.na.imgto.link/public/20261224/7ec0b9770c25a3b6d38110c6-69-paneer-dosa.jpg","paper-dosa":"https://user83868.na.imgto.link/public/20261224/0c4ebfe89ab2272993e95ae7-65-paper-dosa-without-masala.jpg","peda":"https://user83868.na.imgto.link/public/20261224/dcfd47e68de5502eab6d631b-07-peda.jpg","popper-medium":"https://user83868.na.imgto.link/public/20261224/699f76c5bc740a4ea94f7b9d-45-party-popper-medium-size.jpg","popper-small":"https://user83868.na.imgto.link/public/20261224/27e923d123e47f14291cd94a-44-party-popper-small-size.jpg","rajbhog":"https://user83868.na.imgto.link/public/20261224/79e25fb1ba136849ea701449-10-raj-bhog.jpg","rasgulla":"https://user83868.na.imgto.link/public/20261224/106163c843bf3e9a8d69a2fd-08-rasgulla.jpg","rasmalai-cake":"https://user83868.na.imgto.link/public/20261224/b8a0ae18f2a7bec3547025c3-29-rasmalai-flavour-cake.jpg","rasmalai-pastry":"https://user83868.na.imgto.link/public/20261224/a87ba6e0c2c1de069fff9233-31-rasmalai-pastry.jpg","snow-spray":"https://user83868.na.imgto.link/public/20261224/8736920bb6a5246bac38a992-46-snow-spray.jpg","special-dosa":"https://user83868.na.imgto.link/public/20261224/1f3c98bca71afcc5738cde6f-71-special-dosa.jpg","strawberry-cake":"https://user83868.na.imgto.link/public/20261224/c11a7a58a59258e07ea6227f-28-strawberry-cake.jpg","sudh-ghee-250":"https://user83868.na.imgto.link/public/20261224/fda4c52d404f5a0256b2390f-62-sudh-cow-ghee.jpg","sudh-ghee-500":"https://user83868.na.imgto.link/public/20261224/d0bfce0a87f7b8bbf9d033ff-63-sudh-cow-ghee.jpg","sugar-free-dry-fruit":"https://user83868.na.imgto.link/public/20261224/0208492ba487875e911e5040-06-sugar-free-dry-fruits-mithai.jpg","til-papdi":"https://user83868.na.imgto.link/public/20261224/80ac694f6e9f0364755a2d16-14-till-ki-papdi.jpg","topi-dosa":"https://user83868.na.imgto.link/public/20261224/683616c816818bcca84648ec-66-topi-dosa-without-masala.jpg","vanilla-cake":"https://user83868.na.imgto.link/public/20261224/add485c1887748c5e9497ed1-26-vanilla-cake.jpg","veg-burger":"https://user83868.na.imgto.link/public/20261224/dfbd9f2d0aa7f787deec2504-72-veg-burger.jpg","veg-manchurian":"https://user83868.na.imgto.link/public/20261224/20e43bedc0693b2c695e5b12-77-manchurian.jpg","placeholder":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27450%27%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23f3e9dc%27/%3E%3Ctext%20x%3D%2750%25%27%20y%3D%2752%25%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2734%27%20fill%3D%27%23742A32%27%20text-anchor%3D%27middle%27%3EPrem%20Misthan%20Bhandar%3C/text%3E%3C/svg%3E"};
+let settings={},products=[],orders={},cat='all',orderFilter='all',editIdx=-1,editImgData=null,unlocked=false;
+let soundOn=true,knownOrderKeys=null;
+const CATS=[['all','All'],['sweets','Sweets'],['namkeen','Namkeen'],['cake','Cake'],['restaurant','Restaurant'],['decoration','Decoration'],['dairy','Kirana']];
+const CATNAME=Object.fromEntries(CATS);
+const STATUS=[['new','🆕 New'],['confirmed','✅ Confirmed'],['preparing','👨‍🍳 Ban raha hai'],['out','🛵 Delivery par'],['delivered','✔ Delivered'],['cancelled','✖ Cancelled']];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rs=n=>'₹'+(Math.round((+n||0)*100)/100).toLocaleString('en-IN');
+
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>e.style.display='none',2400)}
+function playBell(){
+ if(!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const ctx=new AC(),now=ctx.currentTime;
+  [880,1174.66].forEach((freq,idx)=>{
+   const osc=ctx.createOscillator(),g=ctx.createGain();
+   osc.type='sine';osc.frequency.value=freq;
+   g.gain.setValueAtTime(0.001,now+idx*0.18);
+   g.gain.exponentialRampToValueAtTime(0.18,now+idx*0.18+0.02);
+   g.gain.exponentialRampToValueAtTime(0.001,now+idx*0.18+0.42);
+   osc.connect(g);g.connect(ctx.destination);
+   osc.start(now+idx*0.18);osc.stop(now+idx*0.18+0.45);
+  });
+ }catch(_){}
+}
+function toggleSound(){
+ soundOn=!soundOn;
+ const b=document.getElementById('sndBtn');
+ b.classList.toggle('on',soundOn);
+ b.textContent=soundOn?'🔔 Sound ON':'🔕 Sound OFF';
+ if(soundOn)playBell();
+}
+async function fbGet(p){const r=await fetch(FB+p);if(!r.ok)throw new Error(r.status);return r.json()}
+async function fbSend(method,p,data){const r=await fetch(FB+p,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error(r.status);return r.json()}
+function imgSrc(p){return p.imgUrl||p.imgData||IMGS[p.id]||IMGS[String(p.imgKey||'').replace(/_/g,'-')]||IMGS.placeholder||''}
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+ document.getElementById('view-'+v).classList.add('on');
+ ['orders','products','settings'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===v));
+ window.scrollTo(0,0)}
+async function unlock(){
+ const pin=document.getElementById('pinInput').value.trim(),err=document.getElementById('pinErr');
+ err.textContent='Check ho raha hai…';
+ try{settings=await fbGet('/settings.json')||{}}catch(_){settings={}}
+ const real=String(settings.adminPin||'1234');
+ if(pin!==real){err.textContent='Galat PIN. Dobara try karo.';return}
+ err.textContent='';unlocked=true;try{sessionStorage.pmbAdmin='1'}catch(_){}
+ document.getElementById('pinGate').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('tabs').style.display='flex';
+ await loadAll();
+ setInterval(()=>{if(unlocked)loadOrders()},15000);
+ setInterval(()=>{if(unlocked)loadSettings()},60000);
+}
+function lock(){unlocked=false;try{sessionStorage.removeItem('pmbAdmin')}catch(_){}location.reload()}
+async function loadAll(){await Promise.all([loadSettings(),loadProducts(),loadOrders()]);fillSettings()}
+async function loadSettings(){try{settings=await fbGet('/settings.json')||settings}catch(_){}renderStore()}
+function renderStore(){const m=String(settings.storeMode||'auto').toLowerCase();
+ document.getElementById('stAuto').classList.toggle('on',m==='auto');
+ document.getElementById('stOpen').classList.toggle('on',m==='open');
+ document.getElementById('stPaused').classList.toggle('on',m==='paused'||m==='closed');
+ const ist=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+ const h=ist.getHours()+ist.getMinutes()/60,autoOpen=h>=10&&h<20;
+ document.getElementById('storeStatus').textContent=
+  m==='open'?'● Store OPEN hai (manual) — customer order kar sakta hai':
+  (m==='paused'||m==='closed')?'● Store PAUSED hai — customer ko "Shop is closed" dikhega':
+  '● Auto mode: abhi store '+(autoOpen?'KHULA hai (10 AM – 8 PM)':'BAND hai (subah 10 baje khulega)')}
+async function setStore(m){try{await fbSend('PATCH','/settings.json',{storeMode:m,storeOpen:m!=='paused'});
+ settings.storeMode=m;settings.storeOpen=m!=='paused';renderStore();toast('Store: '+m.toUpperCase()+' ✓')}
+ catch(_){toast('Network error — dobara try karo')}}
+function orderTime(o){const c=o.createdAt;const d=typeof c==='number'?new Date(c):new Date(c||0);
+ return isNaN(d)?'':d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function orderTs(o){const c=o.createdAt;return typeof c==='number'?c:(Date.parse(c)||0)}
+function isTodayIst(ts){
+ if(!ts)return false;
+ const fmt={timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'};
+ return new Date(ts).toLocaleDateString('en-CA',fmt)===new Date().toLocaleDateString('en-CA',fmt);
+}
+function waTextFor(o,st){
+ const nm=o.customerName||o.name||'';
+ const oid=o.id||o.orderId||'';
+ const shop=settings.shopName||'Prem Misthan Bhandar';
+ if(st==='confirmed')return `Namaste ${nm} ji! ${shop} se aapka order ${oid} confirm ho gaya hai. Jaldi taiyaar kar rahe hain 🙏`;
+ if(st==='preparing')return `Namaste ${nm} ji! Aapka order ${oid} (${shop}) ab taiyaar ho raha hai 👨‍🍳`;
+ if(st==='out')return `Namaste ${nm} ji! Aapka order ${oid} delivery ke liye nikal chuka hai 🛵 Taiyaar rahein!`;
+ if(st==='delivered')return `Dhanyawaad ${nm} ji! Aapka order ${oid} deliver ho gaya hai. ${shop} se order karne ke liye shukriya 🙏`;
+ if(st==='cancelled')return `Namaste ${nm} ji, aapka order ${oid} cancel kar diya gaya hai. Koi sawaal ho to yahan reply karein.`;
+ return `Namaste ${nm} ji, ${shop} se aapke order ${oid} ke baare mein…`;
+}
+function printSlip(k){
+ const o=orders[k];if(!o)return;
+ const shop=esc(settings.shopName||'Prem Misthan Bhandar');
+ const oid=esc(o.id||o.orderId||k);
+ const dc=+(o.deliveryCharge||0),sub=o.subtotal??(totalGuess=>totalGuess)(Math.max(0,(o.total??0)-dc)),total=o.total??0,adv=o.advance??o.advancePaid??50,bal=o.balance??o.balanceDue??Math.max(0,total-adv);
+ const rows=(o.items||[]).map(i=>`<tr><td>${esc(i.name)} (${esc(i.variant||'')})${i.cakeMsg?`<br><small><b>Cake:</b> ${esc(i.cakeMsg)}</small>`:''}</td><td style="text-align:center">×${i.qty}</td><td style="text-align:right">${rs(i.amount??(i.price*i.qty))}</td></tr>`).join('');
+ const w=window.open('','_blank','width=380,height=600');if(!w){toast('Popup block ho gaya — allow karein');return}
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bill ${oid}</title><style>body{font-family:Arial,sans-serif;max-width:300px;margin:0 auto;padding:12px;color:#111;font-size:13px}h2{margin:0;text-align:center;font-size:18px}p{margin:3px 0;text-align:center;font-size:12px}hr{border:0;border-top:1px dashed #333;margin:8px 0}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:4px 2px;vertical-align:top}.tot{font-size:14px;font-weight:bold}</style></head><body><h2>${shop}</h2><p>${esc(settings.address||'')}</p><p>Ph: ${esc(settings.whatsapp||'7366034767')}</p><hr><div><b>Order:</b> ${oid}</div><div><b>Date:</b> ${esc(orderTime(o))}</div><div><b>Customer:</b> ${esc(o.customerName||o.name||'')} (${esc(o.phone||'')})</div><div><b>Mode:</b> ${(o.mode||o.fulfilment)==='pickup'?'Store Pickup':'Home Delivery (COD)'}</div><div><b>Addr:</b> ${esc(o.address||'')}${o.pincode?' - '+esc(o.pincode):''}</div><div><b>Slot:</b> ${esc(o.slot||o.timeSlot||'')}</div><hr><table><tr><th style="text-align:left">Item</th><th>Qty</th><th style="text-align:right">Amt</th></tr>${rows}</table><hr><table><tr><td>Subtotal</td><td style="text-align:right">${rs(sub)}</td></tr><tr><td>Delivery</td><td style="text-align:right">${dc>0?rs(dc):'FREE'}</td></tr><tr class="tot"><td>Total</td><td style="text-align:right">${rs(total)}</td></tr><tr><td>Advance</td><td style="text-align:right">-${rs(adv)}</td></tr><tr class="tot"><td>Balance Due</td><td style="text-align:right">${rs(bal)}</td></tr></table><p style="margin-top:10px">Thank you! Visit again 🙏</p><script>window.onload=function(){window.print()}<\/script></body></html>`);
+ w.document.close();
+}
+async function loadOrders(){
+ let freshData=null;
+ try{freshData=await fbGet('/orders.json')||{}}catch(_){return}
+ const keys=Object.keys(freshData);
+ if(knownOrderKeys!==null){
+  const brandNew=keys.filter(k=>!knownOrderKeys.has(k)&&(freshData[k]?.status||'new')==='new');
+  if(brandNew.length){
+   playBell();
+   toast(`🔔 ${brandNew.length} naya order aaya!`);
+  }
+ }
+ knownOrderKeys=new Set(keys);
+ orders=freshData;
+ renderOrders();
+}
+function renderOrders(){
+ const all=Object.entries(orders||{}).map(([k,o])=>({k,...o})).sort((a,b)=>orderTs(b)-orderTs(a));
+ const fresh=all.filter(o=>(o.status||'new')==='new').length;
+ const today=all.filter(o=>isTodayIst(orderTs(o)));
+ const todaySales=today.filter(o=>(o.status||'new').toLowerCase()!=='cancelled').reduce((a,o)=>a+(+o.total||0),0);
+ const pending=all.filter(o=>!['delivered','cancelled'].includes((o.status||'new').toLowerCase())).length;
+
+ document.getElementById('orderCount').textContent=all.length+' orders'+(fresh?' • '+fresh+' naye':'');
+ document.getElementById('orderStats').innerHTML=`
+  <div class="stat"><span>Aaj ke Orders</span><b>${today.length}</b></div>
+  <div class="stat"><span>Aaj ki Bikri</span><b>${rs(todaySales)}</b></div>
+  <div class="stat"><span>Pending</span><b>${pending}</b></div>`;
+ const badge=document.getElementById('newBadge');badge.style.display=fresh?'block':'none';badge.textContent=fresh;
+
+ const counts={all:all.length};
+ STATUS.forEach(([id])=>{counts[id]=all.filter(o=>(o.status||'new').toLowerCase()===id).length});
+ document.getElementById('orderFilters').innerHTML=[['all','All'],...STATUS].map(([id,lbl])=>
+  `<button class="pill ${orderFilter===id?'on':''}" onclick="orderFilter='${id}';renderOrders()">${lbl} (${counts[id]||0})</button>`
+ ).join('');
+
+ const list=orderFilter==='all'?all:all.filter(o=>(o.status||'new').toLowerCase()===orderFilter);
+ document.getElementById('orderList').innerHTML=list.length?list.map(o=>{
+  const st=(o.status||'new').toLowerCase();
+  const mode=o.mode||o.fulfilment||'delivery';
+  const total=o.total??0,adv=o.advance??o.advancePaid??50,bal=o.balance??o.balanceDue??Math.max(0,total-adv);
+  const ref=o.advanceRef||o.advanceRefId||'';
+  const waMsg=waTextFor(o,st);
+  return `<div class="card"><div class="top"><div>
+   <span class="oid">${esc(o.id||o.orderId||o.k)}</span>
+   <div class="meta">${orderTime(o)} • ${mode==='delivery'?'🚚 Home Delivery (COD)':'🏪 Store Pickup'}${o.slot||o.timeSlot?' • 🕙 '+esc(o.slot||o.timeSlot):''}</div>
+   <div><b>${esc(o.customerName||o.name||'')}</b> • ${esc(o.phone||'')}</div>
+   <div class="meta">📍 ${esc(o.address||'')}${o.pincode?' — '+esc(o.pincode):''}</div>
+   ${o.note?`<div class="meta">📝 ${esc(o.note)}</div>`:''}
+  </div><span class="status st-${st}">${esc((STATUS.find(s=>s[0]===st)||[st,st])[1])}</span></div>
+  <div class="items">${(o.items||[]).map(i=>`• ${esc(i.name)} (${esc(i.variant||'')}) ×${i.qty} — ${rs(i.amount??(i.price*i.qty))}${i.cakeMsg?`<br><span class="cakeMsg">🎂 Cake: ${esc(i.cakeMsg)}</span>`:''}`).join('<br>')}</div>
+  <div class="money"><span>Total <b>${rs(total)}</b></span><span>Advance <b>${rs(adv)}</b>${ref?' (Ref: '+esc(ref)+')':''}</span><span>Balance <b>${rs(bal)}</b></span>${o.discount?`<span>Discount −${rs(o.discount)}</span>`:''}<span>Delivery <b>${+(o.deliveryCharge||0)>0?rs(o.deliveryCharge):'FREE'}</b></span></div>
+  <label style="display:block;margin-top:12px">Status badlo</label>
+  <select onchange="setStatus('${o.k.replace(/'/g,"\\'")}',this.value)" style="margin-bottom:4px">
+   ${STATUS.map(s=>`<option value="${s[0]}" ${s[0]===st?'selected':''}>${s[1]}</option>`).join('')}</select>
+  <div class="btnrow">
+   <a class="btn ghost small" href="tel:${esc(o.phone||'')}">📞 Call</a>
+   <button class="btn ghost small" onclick="printSlip('${o.k.replace(/'/g,"\\'")}')">🖨 Bill</button>
+   <a class="btn wa small" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone||'')}?text=${encodeURIComponent(waMsg)}">💬 WhatsApp</a>
+  </div></div>`}).join('')
+ :'<div class="empty">🧾<br><br>Is filter mein koi order nahi mila.</div>'}
+async function setStatus(k,st){try{await fbSend('PATCH','/orders/'+encodeURIComponent(k)+'.json',{status:st});
+ if(orders[k])orders[k].status=st;renderOrders();toast('Status update ho gaya ✓')}
+ catch(_){toast('Network error — dobara try karo');loadOrders()}}
+async function loadProducts(){try{const p=await fbGet('/products.json');
+ products=Array.isArray(p)?p:(p?Object.values(p):[])}catch(_){products=[]}renderProducts()}
+function renderProducts(){
+ document.getElementById('pills').innerHTML=CATS.map(c=>`<button class="pill ${cat===c[0]?'on':''}" onclick="cat='${c[0]}';renderProducts()">${c[1]}</button>`).join('');
+ const q=(document.getElementById('pq').value||'').toLowerCase();
+ const list=products.map((p,i)=>({p,i})).filter(({p})=>p&&(cat==='all'||p.cat===cat)&&(!q||((p.en||'')+' '+(p.hi||'')).toLowerCase().includes(q)));
+ document.getElementById('prodCount').textContent=products.filter(Boolean).length+' items';
+ document.getElementById('prodList').innerHTML=list.length?list.map(({p,i})=>`<div class="prow">
+  <img loading="lazy" src="${imgSrc(p)}" alt="" onerror="this.onerror=null;this.src=IMGS.placeholder">
+  <div class="grow"><b>${esc(p.en)}</b>${p.hidden?' <span class="status st-cancelled">Hidden</span>':''}
+   <div class="meta">${esc(CATNAME[p.cat]||p.cat)} • ${(p.variants||[]).map(v=>esc(v.label)+' '+rs(v.price)).join(' • ')}</div>
+   <div class="tgl"><label class="switch"><input type="checkbox" ${p.inStock!==false?'checked':''} onchange="toggleStock(${i},this.checked)"><span class="sl"></span></label>
+   ${p.inStock!==false?'Stock mein hai':'<span style="color:var(--red)">Out of Stock</span>'}</div>
+  </div>
+  <button class="btn ghost small" onclick="openEdit(${i})">✏️ Edit</button></div>`).join('')
+ :'<div class="empty">Koi item nahi mila.</div>'}
+async function toggleStock(i,on){try{await fbSend('PATCH','/products/'+i+'.json',{inStock:on});
+ products[i].inStock=on;renderProducts();toast(on?'Stock mein kar diya ✓':'Out of Stock kar diya ✓')}
+ catch(_){toast('Network error');loadProducts()}}
+function addVarRow(label,price,stock){
+ const d=document.createElement('div');d.className='vrow';
+ d.innerHTML=`<input type="text" class="vLabel" placeholder="Size (250 g)" value="${esc(label)}">
+ <input type="number" class="vPrice" placeholder="₹ Daam" value="${price===''||price==null?'':esc(price)}" style="flex:0 0 88px">
+ <input type="number" class="vStock" placeholder="Stock" value="${stock===''||stock==null?'':esc(stock)}" style="flex:0 0 74px">
+ <button class="btn danger small rm" onclick="this.parentElement.remove()">✖</button>`;
+ document.getElementById('eVars').appendChild(d)}
+function mithaiPreset(){const kg=prompt('1 kg ka daam kitna hai? (₹)');if(!kg||isNaN(kg))return;
+ document.getElementById('eVars').innerHTML='';
+ addVarRow('250 g',Math.round(kg/4),25);addVarRow('500 g',Math.round(kg/2),18);addVarRow('1 kg',+kg,12)}
+function slug(s){return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('item-'+Date.now())}
+function openEdit(i){editIdx=i;editImgData=null;
+ const p=i>=0?products[i]:{en:'',hi:'',cat:'sweets',descEn:'',descHi:'',variants:[],inStock:true,hidden:false};
+ document.getElementById('editTitle').textContent=i>=0?'✏️ Item Edit Karo':'➕ Naya Item';
+ document.getElementById('ePhoto').src=i>=0?imgSrc(p):(IMGS.placeholder||'');
+ document.getElementById('eFile').value='';
+ document.getElementById('eEn').value=p.en||'';document.getElementById('eHi').value=p.hi||'';
+ document.getElementById('eCat').value=p.cat||'sweets';
+ document.getElementById('eDescEn').value=p.descEn||'';document.getElementById('eDescHi').value=p.descHi||'';
+ document.getElementById('eVars').innerHTML='';
+ (p.variants&&p.variants.length?p.variants:[{label:'',price:'',stock:''}]).forEach(v=>addVarRow(v.label,v.price,v.stock??''));
+ document.getElementById('eStock').checked=p.inStock!==false;
+ document.getElementById('eHidden').checked=!!p.hidden;
+ document.getElementById('eDelete').style.display=i>=0?'block':'none';
+ document.getElementById('editModal').classList.add('on')}
+function closeEdit(){document.getElementById('editModal').classList.remove('on')}
+function photoChosen(ev){const f=ev.target.files[0];if(!f)return;
+ const img=new Image();img.onload=()=>{const max=640,sc=Math.min(1,max/img.width);
+  const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  editImgData=c.toDataURL('image/jpeg',0.72);
+  document.getElementById('ePhoto').src=editImgData;URL.revokeObjectURL(img.src)};
+ img.src=URL.createObjectURL(f)}
+async function saveItem(){
+ const en=document.getElementById('eEn').value.trim();
+ if(!en){toast('Item ka naam likho');return}
+ const oldVars=(editIdx>=0&&products[editIdx]?.variants)||[];
+ const vars=[...document.querySelectorAll('#eVars .vrow')].map((r,i)=>{
+  const stockRaw=r.querySelector('.vStock').value.trim();
+  const prevId=oldVars[i]?.id||('v'+i);
+  const v={id:prevId,label:r.querySelector('.vLabel').value.trim()||'1 piece',price:+r.querySelector('.vPrice').value||0};
+  if(stockRaw!=='')v.stock=Math.max(0,+stockRaw||0);
+  else if(typeof oldVars[i]?.stock==='number')v.stock=oldVars[i].stock;
+  return v;
+ }).filter(v=>v.price>0);
+ if(!vars.length){toast('Kam se kam ek size aur daam daalo');return}
+ const btn=document.getElementById('eSave');btn.disabled=true;btn.textContent='Save ho raha hai…';
+ try{
+  if(editIdx>=0){const p={...products[editIdx],en,hi:document.getElementById('eHi').value.trim(),
+   cat:document.getElementById('eCat').value,descEn:document.getElementById('eDescEn').value.trim(),
+   descHi:document.getElementById('eDescHi').value.trim(),variants:vars,
+   inStock:document.getElementById('eStock').checked,hidden:document.getElementById('eHidden').checked};
+   if(editImgData)p.imgData=editImgData;
+   await fbSend('PUT','/products/'+editIdx+'.json',p);products[editIdx]=p;
+  }else{let id=slug(en);if(products.some(p=>p&&p.id===id))id=id+'-'+Date.now().toString(36);
+   const p={id,en,hi:document.getElementById('eHi').value.trim(),cat:document.getElementById('eCat').value,
+    descEn:document.getElementById('eDescEn').value.trim(),descHi:document.getElementById('eDescHi').value.trim(),
+    imgKey:id.replace(/-/g,'_'),variants:vars,inStock:document.getElementById('eStock').checked,
+    hidden:document.getElementById('eHidden').checked};
+   if(editImgData)p.imgData=editImgData;
+   const next=[...products.filter(Boolean),p];
+   await fbSend('PUT','/products.json',next);products=next}
+  closeEdit();renderProducts();toast('Save ho gaya ✓ Customer ko turant dikhega');
+ }catch(_){toast('Network error — dobara try karo')}
+ btn.disabled=false;btn.textContent='Save Karo'}
+async function deleteItem(){if(editIdx<0)return;
+ const p=products[editIdx];
+ if(!confirm('"'+p.en+'" hamesha ke liye delete kar dein?'))return;
+ try{const next=products.filter((x,i)=>x&&i!==editIdx);
+  await fbSend('PUT','/products.json',next);products=next;
+  closeEdit();renderProducts();toast('Delete ho gaya ✓')}
+ catch(_){toast('Network error — dobara try karo')}}
+function fillSettings(){
+ document.getElementById('sName').value=settings.shopName||'Prem Misthan Bhandar';
+ document.getElementById('sWa').value=settings.whatsapp||'7366034767';
+ document.getElementById('sAddr').value=settings.address||'Prem Misthan Bhandar, Shahpur, Bhojpur, Bihar 802165, near Lakad Baba';
+ document.getElementById('sMin').value=settings.minOrder||301;
+ document.getElementById('sSmallFee').value=settings.smallOrderDeliveryFee!=null?settings.smallOrderDeliveryFee:30;
+ document.getElementById('sTimings').value=settings.timings||'10:00 AM – 8:00 PM'}
+async function saveSettings(){
+ const data={shopName:document.getElementById('sName').value.trim(),
+  whatsapp:document.getElementById('sWa').value.trim(),
+  address:document.getElementById('sAddr').value.trim(),
+  minOrder:+document.getElementById('sMin').value||301,
+  smallOrderDeliveryFee:Math.max(0,+document.getElementById('sSmallFee').value||0),
+  timings:document.getElementById('sTimings').value.trim()};
+ try{await fbSend('PATCH','/settings.json',data);Object.assign(settings,data);toast('Settings save ho gayi ✓')}
+ catch(_){toast('Network error — dobara try karo')}}
+async function savePin(){const pin=document.getElementById('sPin').value.trim();
+ if(!/^\d{4,8}$/.test(pin)){toast('PIN 4 se 8 ank ka rakho');return}
+ try{await fbSend('PATCH','/settings.json',{adminPin:pin});settings.adminPin=pin;
+  document.getElementById('sPin').value='';toast('PIN badal gaya ✓ Naya PIN yaad rakhna')}
+ catch(_){toast('Network error — dobara try karo')}}
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
+</script></body></html>
