@@ -41,7 +41,7 @@ header h1{margin:0;font-size:25px}header .tag{color:var(--sgold);font-size:13px;
 .cakeMsg{display:inline-block;background:#fff3cd;border:1px solid #f0d27a;color:#664d03;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin:2px 0 4px 10px}
 .money{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;border-top:1px dashed var(--border);padding-top:9px}
 .money b{color:var(--burg)}
-select,input[type=text],input[type=tel],input[type=number],input[type=password],textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:15px;background:#fff;margin:4px 0 12px;color:var(--cocoa);font-family:inherit}
+select,input[type=text],input[type=tel],input[type=number],input[type=password],input[type=email],textarea{width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:15px;background:#fff;margin:4px 0 12px;color:var(--cocoa);font-family:inherit}
 label{font-size:13px;font-weight:700;color:var(--muted)}
 .btn{display:inline-block;background:var(--burg);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
 .btn.gold{background:var(--gold);color:#3a2a12}.btn.wa{background:#25D366;color:#06351a}
@@ -80,7 +80,7 @@ label{font-size:13px;font-weight:700;color:var(--muted)}
 .pinbox{background:var(--cream);border-radius:22px;padding:30px 24px;max-width:360px;width:100%;text-align:center}
 .pinbox h1{margin:0;font-size:26px;color:var(--dburg)}
 .pinbox p{color:var(--muted);font-size:14px}
-.pinbox input{text-align:center;font-size:24px;letter-spacing:8px;font-weight:800}
+.pinbox{text-align:left}.pinbox h1,.pinbox p{text-align:center}.pinbox input{font-size:16px}
 .err{color:var(--red);font-size:13px;font-weight:700;min-height:18px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--dburg);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:300;display:none;max-width:92%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 .empty{text-align:center;color:var(--muted);padding:46px 20px}
@@ -88,10 +88,14 @@ label{font-size:13px;font-weight:700;color:var(--muted)}
 </style></head><body>
 <div id="pinGate"><div class="pinbox">
  <div style="font-size:42px">🔐</div>
- <h1>Prem Misthan Bhandar</h1><p><b>Admin</b> — sirf dukaan ke malik ke liye.<br>Apna PIN daalo.</p>
- <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter')unlock()">
+ <h1>Prem Misthan Bhandar</h1><p><b>Admin Login</b> — sirf dukaan ke malik ke liye.<br>Firebase wala email aur password daalo.</p>
+ <label>Admin Email</label>
+ <input type="email" id="loginEmail" autocomplete="username" placeholder="aapka@email.com">
+ <label>Password</label>
+ <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
  <div class="err" id="pinErr"></div>
- <button class="btn" style="width:100%" onclick="unlock()">Admin Kholo</button>
+ <button class="btn" style="width:100%" id="loginBtn" onclick="login()">Login Karo</button>
+ <p class="note" style="margin-top:12px">Password Firebase mein check hota hai, is page mein save nahi hota. Ye Admin page ka link kisi customer ko mat do.</p>
 </div></div>
 
 <div class="shell" id="app" style="display:none">
@@ -136,10 +140,10 @@ label{font-size:13px;font-weight:700;color:var(--muted)}
   <p class="note">Ye settings ab customer website se connected hain — yahan badalne par customer site par bhi update hoga. Min order se upar Delivery <b>FREE</b> rahegi, aur usse kam par upar wala delivery charge lagega.</p>
  </div>
  <div class="card">
-  <h3 style="margin-top:0">🔐 Admin PIN badlo</h3>
-  <label>Naya PIN (4–8 ank)</label><input type="password" id="sPin" inputmode="numeric" maxlength="8">
-  <button class="btn ghost" style="width:100%" onclick="savePin()">PIN Badlo</button>
-  <p class="note">Default PIN 1234 hai — pehli baar mein zaroor badal lo. Ye Admin page ka link kisi customer ko mat do. <b>Security tip:</b> Firebase Console mein aage चलकर Firebase Authentication + Security Rules zaroor enable karein taaki koi direct URL se orders/PIN na dekh sake.</p>
+  <h3 style="margin-top:0">🔐 Admin Account</h3>
+  <p class="note">Login: <b id="adminEmailShow">—</b><br>Password badalna ho to Firebase Console &gt; Authentication &gt; Users mein jaakar badlo.</p>
+  <button class="btn ghost" style="width:100%" onclick="deleteAdminPin()">Purana adminPin Database se Delete Karo</button>
+  <p class="note">Secure login chalne ke baad, rules paste karne se pehle ye ek baar kar do — settings customer ko dikhti hai, isliye purana PIN wahan rehna nahi chahiye.</p>
  </div>
  <div class="pad"><button class="btn danger" style="width:100%" onclick="lock()">🔒 Lock Karo (Logout)</button></div>
 </main>
@@ -183,6 +187,21 @@ label{font-size:13px;font-weight:700;color:var(--muted)}
 
 <script>
 const FB='https://abod-prem-misthan-default-rtdb.asia-southeast1.firebasedatabase.app/pmb';
+const API_KEY='AIzaSyDRfN2fWTJHSbLXOuoGSnQuU09MYdRDdVk';
+let auth=null; // {idToken,refreshToken,email,exp} — sirf sessionStorage mein, password kabhi save nahi
+function saveAuth(){try{auth?sessionStorage.setItem('pmbAuth',JSON.stringify(auth)):sessionStorage.removeItem('pmbAuth')}catch(_){}}
+function loadAuth(){try{auth=JSON.parse(sessionStorage.getItem('pmbAuth')||'null')}catch(_){auth=null}}
+async function refreshAuth(){
+ if(!auth||!auth.refreshToken)return false;
+ try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+API_KEY,{method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(auth.refreshToken)});
+  if(!r.ok)return false;const d=await r.json();
+  auth.idToken=d.id_token;auth.refreshToken=d.refresh_token||auth.refreshToken;
+  auth.exp=Date.now()+(+d.expires_in||3600)*1000;saveAuth();return true}catch(_){return false}}
+async function ensureToken(){if(!auth)return false;
+ if(Date.now()<auth.exp-60000)return true;return refreshAuth()}
+function authUrl(p){return FB+p+(auth&&auth.idToken?'?auth='+encodeURIComponent(auth.idToken):'')}
 const IMGS={"balloon-big-black-50":"https://user83868.na.imgto.link/public/20261224/f902cb523e79d3bfb7de63a1-52-black-metallic-balloon.jpg","balloon-big-blue-50":"https://user83868.na.imgto.link/public/20261224/f32af1ef7586000044eeb7e1-47-blue-balloon-big-size.jpg","balloon-big-gold-50":"https://user83868.na.imgto.link/public/20261224/2a7b049d0f151d267986ced6-41-golden-metallic-balloon-big-size.jpg","balloon-big-green-50":"https://user83868.na.imgto.link/public/20261224/1fb6457d78bbc02ba2d922a5-51-green-balloon-big-size.jpg","balloon-big-red-50":"https://user83868.na.imgto.link/public/20261224/ed332ac738c8eb0324187024-49-red-balloon-big-size.jpg","balloon-big-white-50":"https://user83868.na.imgto.link/public/20261224/09c2fadb41b40d98eccb3c41-48-white-balloon-big-size.jpg","balloon-big-yellow-50":"https://user83868.na.imgto.link/public/20261224/adfcd3ae3bc2560700a7bf97-50-yellow-balloon-big-size.jpg","balloon-mix-25":"https://user83868.na.imgto.link/public/20261224/9d3a2ea0fd2198fd052a16a7-43-colourful-balloon.jpg","balloon-small-50":"https://user83868.na.imgto.link/public/20261224/08108723f035cf512bafd66f-42-colourful-balloon-small-size.jpg","bengali-nimki":"https://user83868.na.imgto.link/public/20261224/c479b5253b36887ee38e11ff-57-bangala-nimki-namkeen.jpg","besan-laddu":"https://user83868.na.imgto.link/public/20261224/f444f4851f3e20c81060e0cf-16-sudh-ghee-besan-ladu.jpg","besan-sev":"https://user83868.na.imgto.link/public/20261224/1f27e35544da0986af61dc91-58-besan-ka-sev-namkeen.jpg","birthday-cap":"https://user83868.na.imgto.link/public/20261224/8e3b019807e4fb09f31e889b-54-birthday-cap.jpg","black-forest-cake":"https://user83868.na.imgto.link/public/20261224/4384b837a43b5e000130216c-27-black-forest-cake.jpg","bundi-laddu":"https://user83868.na.imgto.link/public/20261224/2eaabae97a32347c9fdc026c-15-bundi-ke-ladu.jpg","butterfly-cake-3lb":"https://user83868.na.imgto.link/public/20261224/4d6d6bc5ed82ae0de9be6006-23-vanilla-butterfly-cake.jpg","button-mushroom":"https://user83868.na.imgto.link/public/20261224/8534d67197c36b56b89b031e-61-mushroom.jpg","choc-cake-1lb":"https://user83868.na.imgto.link/public/20261224/301cc86ed00ef2a3e3327559-25-chocolate-cake.jpg","choc-cake-2lb":"https://user83868.na.imgto.link/public/20261224/1153972a2ae7c3d82af51218-24-chocolate-cake.jpg","choc-pastry":"https://user83868.na.imgto.link/public/20261224/c6a4528c28b42402a49023b8-32-chocolate-pastry.jpg","choc-taj-cake":"https://user83868.na.imgto.link/public/20261224/c5bb113867e7487f1b40617e-30-chocolate-taz-cake.jpg","chola":"https://user83868.na.imgto.link/public/20261224/2c5c48e31859ea698c8d6978-79-chaat.jpg","chowmin":"https://user83868.na.imgto.link/public/20261224/038551cfb54fb496123b4fdf-75-chowmin.jpg","cream-chop":"https://user83868.na.imgto.link/public/20261224/cf9faa924505f0b0783a2c68-01-cut-cream-chop.jpg","cream-chop-coconut":"https://user83868.na.imgto.link/public/20261224/0ec8be559b38832edaee4adb-04-cream-chop.jpg","cream-gulab-jamun":"https://user83868.na.imgto.link/public/20261224/e873493df9c83e1c5b5ac913-03-cream-gulab-jamun.jpg","cream-roll":"https://user83868.na.imgto.link/public/20261224/d4a94638b75fd81f880533ab-02-cream-roll.jpg","cup-cake":"https://user83868.na.imgto.link/public/20261224/e144dbf3faef8595c45c16c9-64-cup-cake.jpg","decor-anna-prashan":"https://user83868.na.imgto.link/public/20261224/de74dc1a45c462830d73329c-40-anna-prashan-decoration-set.jpg","decor-anniversary":"https://user83868.na.imgto.link/public/20261224/952c1d10ef90a0e7cdeb47f8-36-happy-anniversary-decoration-set.jpg","decor-baby-shower":"https://user83868.na.imgto.link/public/20261224/0779167d4e7a19bd5c7a4203-39-baby-shower-decoration-set.jpg","decor-bday-colourful":"https://user83868.na.imgto.link/public/20261224/efb5f094d1f8a7d23248d48f-38-happy-birthday-colourful-decoration-set.jpg","decor-birthday-pink":"https://user83868.na.imgto.link/public/20261224/50ad8eb92b4c68f3f18afd46-37-happy-birthday-pink-decoration-set.jpg","decor-haldi":"https://user83868.na.imgto.link/public/20261224/a9c0d4e18af049fff5e2c608-33-haldi-decoration-set.jpg","decor-mehndi":"https://user83868.na.imgto.link/public/20261224/18b4030568b04c340f1a6350-35-mehndi-decoration-set.jpg","decor-welcome-baby":"https://user83868.na.imgto.link/public/20261224/f09f4273cafc650711178fd2-34-welcome-baby-decoration-set.jpg","doda-barfi":"https://user83868.na.imgto.link/public/20261224/1f628ed87e1e1366f8109784-12-doda-barfi.jpg","doll-cake":"https://user83868.na.imgto.link/public/20261224/3236fc759b701848b28db70f-22-doll-cake.jpg","double-side-tape":"https://user83868.na.imgto.link/public/20261224/bcaf480f52ebb5ed8e6ca94c-55-double-side-tape.jpg","dry-fruit-laddu":"https://user83868.na.imgto.link/public/20261224/29f7a666d2371cec708855ad-13-dry-fruits-mithai.jpg","flower-taj":"https://user83868.na.imgto.link/public/20261224/e6a37fccfa426151e350585e-53-flower-taz-tiara.jpg","french-fries":"https://user83868.na.imgto.link/public/20261224/b9cf4b4e46e4ded035f276f2-74-french-fries.jpg","fresh-paneer":"https://user83868.na.imgto.link/public/20261224/be393fb82fb7a1391b88b93f-59-paneer.jpg","gajak":"https://user83868.na.imgto.link/public/20261224/b8533ef38eba539d7b44cae7-17-gajak-sudh-ghee.jpg","golden-dosa":"https://user83868.na.imgto.link/public/20261224/39562a097091f82ce152ccdb-67-golden-dosa.jpg","gud-laddu":"https://user83868.na.imgto.link/public/20261224/417d17a25a790ee3dcbbcc59-05-gud-ke-ladu.jpg","gulab-jamun":"https://user83868.na.imgto.link/public/20261224/2f556650de9321faca434ec2-11-gulab-jamun.jpg","hara-matar":"https://user83868.na.imgto.link/public/20261224/a2f4d4a40d0a549e8759eb31-60-hara-matar.jpg","kaju-katli":"https://user83868.na.imgto.link/public/20261224/d15271c83234c6eaf545fde8-19-kaju-katli.jpg","kalakand":"https://user83868.na.imgto.link/public/20261224/b6625f4055aba6b9df1265a2-20-kala-kand.jpg","kheer-mohan":"https://user83868.na.imgto.link/public/20261224/5dd8184eea95686484568a62-21-kheer-mohan-mithai.jpg","khoya-barfi":"https://user83868.na.imgto.link/public/20261224/92f6e90f194e901a1772cf47-18-khoya-barfi.jpg","khurma":"https://user83868.na.imgto.link/public/20261224/b44680a7b399ecf7738fcd98-09-bihari-khurma.jpg","maida-nimki":"https://user83868.na.imgto.link/public/20261224/6b4c7b3e9ba97da71c27248a-56-maida-neemki-namkeen.jpg","masala-dosa":"https://user83868.na.imgto.link/public/20261224/d530b06721fd2e8e8717c6e1-68-masala-dosa.jpg","paneer-burger":"https://user83868.na.imgto.link/public/20261224/459e752da6e8dd4c3c3a1f6b-73-paneer-burger.jpg","paneer-chilli":"https://user83868.na.imgto.link/public/20261224/51e439bbac61dff42f51fda3-78-paneer-chilli.jpg","paneer-chola":"https://user83868.na.imgto.link/public/20261224/e89df1700e2d50ddd35102f7-80-paneer-chaat.jpg","paneer-chowmin":"https://user83868.na.imgto.link/public/20261224/5edf42bde93736030514bdae-76-paneer-chowmin.jpg","paneer-cutting-dosa":"https://user83868.na.imgto.link/public/20261224/2714c83b45f21d7764d28f3a-70-paneer-cutting-dosa.jpg","paneer-dosa":"https://user83868.na.imgto.link/public/20261224/7ec0b9770c25a3b6d38110c6-69-paneer-dosa.jpg","paper-dosa":"https://user83868.na.imgto.link/public/20261224/0c4ebfe89ab2272993e95ae7-65-paper-dosa-without-masala.jpg","peda":"https://user83868.na.imgto.link/public/20261224/dcfd47e68de5502eab6d631b-07-peda.jpg","popper-medium":"https://user83868.na.imgto.link/public/20261224/699f76c5bc740a4ea94f7b9d-45-party-popper-medium-size.jpg","popper-small":"https://user83868.na.imgto.link/public/20261224/27e923d123e47f14291cd94a-44-party-popper-small-size.jpg","rajbhog":"https://user83868.na.imgto.link/public/20261224/79e25fb1ba136849ea701449-10-raj-bhog.jpg","rasgulla":"https://user83868.na.imgto.link/public/20261224/106163c843bf3e9a8d69a2fd-08-rasgulla.jpg","rasmalai-cake":"https://user83868.na.imgto.link/public/20261224/b8a0ae18f2a7bec3547025c3-29-rasmalai-flavour-cake.jpg","rasmalai-pastry":"https://user83868.na.imgto.link/public/20261224/a87ba6e0c2c1de069fff9233-31-rasmalai-pastry.jpg","snow-spray":"https://user83868.na.imgto.link/public/20261224/8736920bb6a5246bac38a992-46-snow-spray.jpg","special-dosa":"https://user83868.na.imgto.link/public/20261224/1f3c98bca71afcc5738cde6f-71-special-dosa.jpg","strawberry-cake":"https://user83868.na.imgto.link/public/20261224/c11a7a58a59258e07ea6227f-28-strawberry-cake.jpg","sudh-ghee-250":"https://user83868.na.imgto.link/public/20261224/fda4c52d404f5a0256b2390f-62-sudh-cow-ghee.jpg","sudh-ghee-500":"https://user83868.na.imgto.link/public/20261224/d0bfce0a87f7b8bbf9d033ff-63-sudh-cow-ghee.jpg","sugar-free-dry-fruit":"https://user83868.na.imgto.link/public/20261224/0208492ba487875e911e5040-06-sugar-free-dry-fruits-mithai.jpg","til-papdi":"https://user83868.na.imgto.link/public/20261224/80ac694f6e9f0364755a2d16-14-till-ki-papdi.jpg","topi-dosa":"https://user83868.na.imgto.link/public/20261224/683616c816818bcca84648ec-66-topi-dosa-without-masala.jpg","vanilla-cake":"https://user83868.na.imgto.link/public/20261224/add485c1887748c5e9497ed1-26-vanilla-cake.jpg","veg-burger":"https://user83868.na.imgto.link/public/20261224/dfbd9f2d0aa7f787deec2504-72-veg-burger.jpg","veg-manchurian":"https://user83868.na.imgto.link/public/20261224/20e43bedc0693b2c695e5b12-77-manchurian.jpg","placeholder":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27450%27%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27%23f3e9dc%27/%3E%3Ctext%20x%3D%2750%25%27%20y%3D%2752%25%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2734%27%20fill%3D%27%23742A32%27%20text-anchor%3D%27middle%27%3EPrem%20Misthan%20Bhandar%3C/text%3E%3C/svg%3E"};
 let settings={},products=[],orders={},cat='all',orderFilter='all',editIdx=-1,editImgData=null,unlocked=false;
 let soundOn=true,knownOrderKeys=null;
@@ -216,28 +235,69 @@ function toggleSound(){
  b.textContent=soundOn?'🔔 Sound ON':'🔕 Sound OFF';
  if(soundOn)playBell();
 }
-async function fbGet(p){const r=await fetch(FB+p);if(!r.ok)throw new Error(r.status);return r.json()}
-async function fbSend(method,p,data){const r=await fetch(FB+p,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw new Error(r.status);return r.json()}
+async function fbFetch(p,opts,retried){
+ await ensureToken();
+ const r=await fetch(authUrl(p),opts);
+ if((r.status===401||r.status===403)&&!retried&&await refreshAuth())return fbFetch(p,opts,true);
+ if(r.status===401||r.status===403){forceLogout('Session khatam ho gaya — dobara login karo.')}
+ return r}
+async function fbGet(p){const r=await fbFetch(p);if(!r.ok)throw new Error(r.status);return r.json()}
+async function fbSend(method,p,data){const r=await fbFetch(p,{method,headers:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)});if(!r.ok)throw new Error(r.status);return r.json()}
 function imgSrc(p){return p.imgUrl||p.imgData||IMGS[p.id]||IMGS[String(p.imgKey||'').replace(/_/g,'-')]||IMGS.placeholder||''}
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
  document.getElementById('view-'+v).classList.add('on');
  ['orders','products','settings'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===v));
  window.scrollTo(0,0)}
-async function unlock(){
- const pin=document.getElementById('pinInput').value.trim(),err=document.getElementById('pinErr');
- err.textContent='Check ho raha hai…';
- try{settings=await fbGet('/settings.json')||{}}catch(_){settings={}}
- const real=String(settings.adminPin||'1234');
- if(pin!==real){err.textContent='Galat PIN. Dobara try karo.';return}
- err.textContent='';unlocked=true;try{sessionStorage.pmbAdmin='1'}catch(_){}
+const AUTH_ERR={'EMAIL_NOT_FOUND':'Ye email Firebase mein nahi hai. Pehle Firebase Console mein admin user banao.',
+ 'INVALID_PASSWORD':'Galat password. Dobara try karo.',
+ 'INVALID_LOGIN_CREDENTIALS':'Email ya password galat hai. Dobara check karo.',
+ 'USER_DISABLED':'Ye account band hai. Firebase Console mein check karo.',
+ 'TOO_MANY_ATTEMPTS_TRY_LATER':'Bahut baar galat try hua — kuch der baad try karo.'};
+async function login(){
+ const email=document.getElementById('loginEmail').value.trim();
+ const pass=document.getElementById('loginPass').value;
+ const err=document.getElementById('pinErr'),btn=document.getElementById('loginBtn');
+ if(!email||!pass){err.textContent='Email aur password dono daalo.';return}
+ err.textContent='Login ho raha hai…';btn.disabled=true;
+ try{
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+API_KEY,
+   {method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email,password:pass,returnSecureToken:true})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const code=(d.error&&d.error.message)||'';
+   err.textContent=AUTH_ERR[code]||('Login nahi hua ('+(code||r.status)+'). Firebase mein Email/Password ON hai aur user bana hai, ye check karo.');
+   btn.disabled=false;return}
+  auth={idToken:d.idToken,refreshToken:d.refreshToken,email:d.email||email,
+        exp:Date.now()+(+d.expiresIn||3600)*1000};
+  saveAuth();document.getElementById('loginPass').value='';err.textContent='';
+  enterAdmin();
+ }catch(_){err.textContent='Network error — internet check karke dobara try karo.';btn.disabled=false}
+}
+function enterAdmin(){
+ unlocked=true;
  document.getElementById('pinGate').style.display='none';
  document.getElementById('app').style.display='block';
  document.getElementById('tabs').style.display='flex';
- await loadAll();
- setInterval(()=>{if(unlocked)loadOrders()},15000);
- setInterval(()=>{if(unlocked)loadSettings()},60000);
+ const em=document.getElementById('adminEmailShow');if(em)em.textContent=(auth&&auth.email)||'—';
+ loadAll();
+ if(!window._pmbTimers){window._pmbTimers=true;
+  setInterval(()=>{if(unlocked)loadOrders()},15000);
+  setInterval(()=>{if(unlocked)loadSettings()},60000)}
 }
-function lock(){unlocked=false;try{sessionStorage.removeItem('pmbAdmin')}catch(_){}location.reload()}
+function forceLogout(msg){
+ unlocked=false;auth=null;saveAuth();
+ document.getElementById('app').style.display='none';
+ document.getElementById('tabs').style.display='none';
+ document.getElementById('pinGate').style.display='flex';
+ const btn=document.getElementById('loginBtn');if(btn)btn.disabled=false;
+ if(msg)document.getElementById('pinErr').textContent=msg;
+}
+function lock(){forceLogout('Logout ho gaya. Dobara login karo.')}
+async function deleteAdminPin(){
+ if(!confirm('Database se purana adminPin delete kar dein? Secure login ke baad iski zaroorat nahi hai.'))return;
+ try{await fbSend('DELETE','/settings/adminPin.json');delete settings.adminPin;
+  toast('adminPin delete ho gaya ✓ Ab rules paste kar sakte ho')}
+ catch(_){toast('Delete nahi hua — dobara try karo')}}
 async function loadAll(){await Promise.all([loadSettings(),loadProducts(),loadOrders()]);fillSettings()}
 async function loadSettings(){try{settings=await fbGet('/settings.json')||settings}catch(_){}renderStore()}
 function renderStore(){const m=String(settings.storeMode||'auto').toLowerCase();
@@ -452,10 +512,5 @@ async function saveSettings(){
   timings:document.getElementById('sTimings').value.trim()};
  try{await fbSend('PATCH','/settings.json',data);Object.assign(settings,data);toast('Settings save ho gayi ✓')}
  catch(_){toast('Network error — dobara try karo')}}
-async function savePin(){const pin=document.getElementById('sPin').value.trim();
- if(!/^\d{4,8}$/.test(pin)){toast('PIN 4 se 8 ank ka rakho');return}
- try{await fbSend('PATCH','/settings.json',{adminPin:pin});settings.adminPin=pin;
-  document.getElementById('sPin').value='';toast('PIN badal gaya ✓ Naya PIN yaad rakhna')}
- catch(_){toast('Network error — dobara try karo')}}
 document.getElementById('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
-</script></body></html>
+</script></body></htm
